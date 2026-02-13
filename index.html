@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Admission Eligibility Checker</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-glob"></div>
+    <div class="background-glob two"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="container">
+
+        <!-- VIEW: LOGIN -->
+        <div id="login-view" class="view active">
+            <div class="auth-card">
+                <h1>Future University</h1>
+                <p>Admission Portal Login</p>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label>Registration Number</label>
+                        <input type="text" id="login-reg" placeholder="E.g., REG202601" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Verify you are human: <span id="login-captcha-q" class="captcha-q"></span></label>
+                        <input type="number" id="login-captcha-a" placeholder="Answer" required>
+                    </div>
+                    <button type="submit" class="btn primary full-width">Login</button>
+                    <p class="link-text">New applicant? <span id="go-to-signup">Sign Up</span></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- VIEW: SIGNUP -->
+        <div id="signup-view" class="view hidden">
+            <div class="auth-card">
+                <h1>Create Account</h1>
+                <p>Start your journey</p>
+                <form id="signup-form">
+                    <div class="input-group">
+                        <label>Registration Number</label>
+                        <input type="text" id="signup-reg" placeholder="Create a Reg ID" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Verify you are human: <span id="signup-captcha-q" class="captcha-q"></span></label>
+                        <input type="number" id="signup-captcha-a" placeholder="Answer" required>
+                    </div>
+                    <button type="submit" class="btn primary full-width">Sign Up</button>
+                    <p class="link-text">Already registered? <span id="go-to-login">Login</span></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <div id="dashboard-view" class="view hidden">
+            <header>
+                <div class="header-content">
+                    <div>
+                        <h1>Student Dashboard</h1>
+                        <p>Welcome, <span id="user-display">Student</span></p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="view-lb-btn" class="btn secondary small">Leaderboard</button>
+                        <button id="logout-btn" class="btn secondary small">Logout</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="app-grid">
+                <!-- Left Panel: Controls -->
+                <section class="panel controls">
+                    <h2>Check Eligibility</h2>
+
+                    <div class="input-group">
+                        <label>Current CGPA (0.0 - 10.0)</label>
+                        <input type="number" id="gpa" step="0.1" min="0" max="4.0" value="3.2">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Entrance Exam Score (0 - 900)</label>
+                        <input type="number" id="score" step="1" min="0" max="100" value="75">
+                    </div>
+
+                    <div class="actions">
+                        <button id="predict-btn" class="btn primary">Check Status</button>
+                    </div>
+
+                    <!-- Enhanced Result Box -->
+                    <div id="result" class="result-box hidden">
+                        <div class="status-icon"></div>
+                        <h3 class="status-title">Status</h3>
+                        <p class="status-desc">Description</p>
+                        <div class="score-bar-container">
+                            <div class="score-label">Eligibility Score: <span id="score-val">0%</span></div>
+                            <div class="score-bar">
+                                <div id="score-fill" class="score-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div id="feedback-detail" class="feedback hidden">
+                            <p><strong id="feedback-header">Analysis:</strong></p>
+                            <p id="feedback-text"></p>
+                        </div>
+                    </div>
+
+                    <div class="criteria-box">
+                        <h3>Admission Criteria (Cutoff)</h3>
+                        <p>Our AI analyzes applicant profiles based on Weighted Scores:</p>
+                        <ul>
+                            <li><strong>GPA Weightage:</strong> <span id="weight-gpa">--</span>%</li>
+                            <li><strong>Exam Score Weightage:</strong> <span id="weight-score">--</span>%</li>
+                        </ul>
+                        <p class="small-note">The dynamic cutoff is determined by the current applicant pool.</p>
+                    </div>
+
+                    <!-- Admin Controls (Hidden logic in real app, visible for demo) -->
+                    <div class="admin-tools">
+                        <p>Admin Tools</p>
+                        <button id="train-btn" class="btn second,y small">Retrain AI Model</button>
+                    </div>
+                </section>
+
+                <!-- Right Panel: Visualization -->
+                <section class="panel visualization">
+                    <div class="canvas-header">
+                        <h3>AI Decision Boundary</h3>
+                        <div class="stats-mini">
+                            <span>Accuracy: <strong id="accuracy">0%</strong></span>
+                            <span>Epochs: <strong id="epochs">0</strong></span>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="vizCanvas"></canvas>
+                    </div>
+                </section>
+            </main>
+            </section>
+            </main>
+        </div>
+
+        <!-- VIEW: LEADERBOARD (Admissions Office) -->
+        <div id="leaderboard-view" class="view hidden">
+            <header>
+                <div class="header-content">
+                    <div>
+                        <h1>Admissions Leaderboard</h1>
+                        <p>Rank applicants by AI Eligibility Score</p>
+                    </div>
+                    <div>
+                        <button id="back-to-dash-btn" class="btn secondary small">Back to Dashboard</button>
+                        <button id="lb-logout-btn" class="btn secondary small">Logout</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="app-grid">
+                <!-- Left: Entry Form -->
+                <section class="panel controls">
+                    <h2>Add Applicant</h2>
+                    <form id="add-student-form">
+                        <div class="input-group">
+                            <label>Student Name / ID</label>
+                            <input type="text" id="lb-name" placeholder="John Doe" required>
+                        </div>
+                        <div class="input-group">
+                            <label>GPA (0.0 - 4.0)</label>
+                            <input type="number" id="lb-gpa" step="0.1" min="0" max="4.0" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Exam Score (0 - 100)</label>
+                            <input type="number" id="lb-score" step="1" min="0" max="100" required>
+                        </div>
+                        <button type="submit" class="btn primary">Add to List</button>
+                    </form>
+
+                    <div class="criteria-box">
+                        <h3>Ranking Criteria</h3>
+                        <p>Students are ranked by their <strong>Weighted Eligibility Score</strong> (0-100%), calculated
+                            dynamically using the current AI model weights.</p>
+                    </div>
+                </section>
+
+                <!-- Right: Leaderboard Table -->
+                <section class="panel visualization" style="overflow-y: auto;">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>GPA</th>
+                                <th>Score</th>
+                                <th>Eligibility %</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            <!-- Rows generated by JS -->
+                        </tbody>
+                    </table>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
